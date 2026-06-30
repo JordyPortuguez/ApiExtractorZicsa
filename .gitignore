@@ -1,0 +1,6 @@
+# Ignorar archivos de caché de Python
+**/__pycache__/
+*.pyc
+
+# Ignorar variables de entorno , credenciales locales 
+.env
