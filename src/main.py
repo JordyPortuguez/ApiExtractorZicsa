@@ -1,5 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from src.saphana_service import SAPServiceLayerClient
+from src.sqlserver_service import extract_purchaserequest_2026
 
 app = FastAPI(title="Zicsa Data Pipeline API")
 
@@ -25,3 +26,15 @@ def get_saphana_projects():
     finally:
         # Siempre cerramos la sesión de SAP pase lo que pase
         sap_client.logout()
+
+@app.get("/sqlserver/solicitudescompras", tags=["SQL Server Extractor"])
+def get_solicitudes():
+    try:
+        datos = extract_purchaserequest_2026()
+        return {
+            "status": "success",
+            "records_count": len(datos),
+            "data": datos
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error en la extracción: {str(e)}")
