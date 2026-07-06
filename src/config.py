@@ -14,5 +14,11 @@ class Settings(BaseSettings):
     MSSQL_PASSWORD: str
     MSSQL_DB: str
 
+# PostgreSQL GCP 
+    POSTGRES_HOST: str
+    POSTGRES_PORT: int = 5432
+    POSTGRES_USER: str
+    POSTGRES_PASSWORD: str
+    POSTGRES_DB: str
 
 settings = Settings()

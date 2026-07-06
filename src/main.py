@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from src.saphana_service import SAPServiceLayerClient
 from src.sqlserver_service import extract_purchaserequest_2026
+from src.postgres_service import extract_activos
 
 app = FastAPI(title="Zicsa Data Pipeline API")
 
@@ -38,3 +39,15 @@ def get_solicitudes():
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error en la extracción: {str(e)}")
+    
+@app.get("/postgresql/activos", tags=["PostgreSQL GCP Extractor"])
+def get_activos():
+    try:
+        datos = extract_activos()
+        return {
+            "status": "success",
+            "records_count": len(datos),
+            "data": datos
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error en la extracción de GCP: {str(e)}")
