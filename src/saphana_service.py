@@ -1,4 +1,5 @@
 import httpx
+import requests
 from src.config import settings
 
 class SAPServiceLayerClient:
@@ -14,7 +15,7 @@ class SAPServiceLayerClient:
             "CompanyDB": settings.SAP_B1_COMPANY_DB,
             "Password": settings.SAP_B1_PASSWORD,
             "UserName": settings.SAP_B1_USERNAME
-        }
+                 }
         
         try:
             response = self.client.post(login_url, json=payload, timeout=10.0)
@@ -30,7 +31,7 @@ class SAPServiceLayerClient:
             return False
 
     def extract_projects(self):
-        """Ejemplo de extracción de Socios de Negocio"""
+        """Extracción de Proyectos"""
         # Si no hay sesión activa, intentamos loguearnos
         if not self.session_id and not self.login():
             raise Exception("No se pudo iniciar sesión en SAP Service Layer")
@@ -43,8 +44,24 @@ class SAPServiceLayerClient:
             return response.json().get("value", []) # SAP devuelve la lista dentro de la llave 'value'
         else:
             raise Exception(f"Error al extraer de SAP: {response.text}")
-            
+    def extract_purchase_requests_header(self, year: str = "2026"):
+        """Extracción de la Vista Semántica de Solicitudes de Compra parametrizada por Año"""
+        # 1. Reutiliza la sesión existente o inicia sesión si expiró/no existe
+        if not self.session_id and not self.login():
+            raise Exception("No se pudo iniciar sesión en SAP Service Layer")
+
+        # 2. Construye el endpoint sobre la misma base_url usando f-string
+        endpoint = f"{self.base_url}/sml.svc/PURCHASEREQUESTHEADERSTATEParameters(YEAR='{year}')/PURCHASEREQUESTHEADERSTATE"
+        
+        # 3. Usa el cliente httpx de la clase (ya incluye la cookie B1SESSION)
+        response = self.client.get(endpoint, timeout=30.0)
+        
+        if response.status_code == 200:
+            return response.json().get("value", [])
+        else:
+            raise Exception(f"Error al extraer la vista semántica de SAP: {response.text}") 
     def logout(self):
         """Cerrar la sesión de SAP para no colapsar el servidor de licencias"""
         if self.session_id:
             self.client.post(f"{self.base_url}/Logout")
+
