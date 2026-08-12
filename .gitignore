@@ -4,3 +4,4 @@
 
 # Ignorar variables de entorno , credenciales locales 
 .env
+.vscode/
